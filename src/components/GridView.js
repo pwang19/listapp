@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import {
   DndContext,
@@ -12,6 +12,7 @@ import {
 import List from './lists/List';
 import SortableRow from './ui/SortableRow';
 import { buildFolderSections } from '../utils/folders';
+import useMasonry from '../hooks/useMasonry';
 
 function GridView({
   lists,
@@ -60,6 +61,10 @@ function GridView({
   onToggleFolder,
   staleThresholdDays,
 }) {
+  const gridRef = useRef(null);
+  const masonry = !settings.focusListId;
+  useMasonry(gridRef, masonry && listsToShow.length > 0);
+  const masonryClass = masonry ? ' is-masonry' : '';
   const expanded = new Set(settings.expandedFolderIds || []);
   const sections = buildFolderSections(listsToShow, expanded, matchingLists || lists);
   const sortableIds = sections.flatMap((section) => {
@@ -157,7 +162,7 @@ function GridView({
       onDragEnd={onDragEnd}
     >
       <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
-        <div className={`lists-grid${settings.focusListId ? ' lists-grid--focus' : ''}`}>
+        <div ref={gridRef} className={`lists-grid${settings.focusListId ? ' lists-grid--focus' : ''}${masonryClass}`}>
           {sections.map((section) => {
             if (section.type === 'folder') {
               return (
@@ -172,7 +177,7 @@ function GridView({
                     <span className="folder-count">{section.children.length} lists</span>
                   </button>
                   {section.expanded ? (
-                    <div className="folder-children">
+                    <div className={`folder-children${masonryClass}`}>
                       {section.children.map((list) => renderList(list))}
                     </div>
                   ) : null}

@@ -85,7 +85,7 @@ How it works:
 Agents in your other local projects (Claude Code in `market-researcher`, for example) can read and edit your lists through a small MCP server in `mcp/`. It signs in as you, so row-level security still applies. It saves with the same version check as the app, and open devices show its edits right away (Realtime) and merge them with any unsynced edits of their own.
 
 1. Re-run `supabase/schema.sql` once: it adds `user_state` to the Realtime publication.
-2. `npm run build:mcp`: bundles `mcp/dist/server.js`, with the Supabase URL and key from `.env` built in. Rebuild after changing `mcp/`, `src/utils/sync.js` or the reducer.
+2. `npm run build:mcp`: bundles `mcp/dist/server.js`, with the Supabase URL and key from `.env` built in. Rebuild after changing `mcp/`, `src/utils/sync.js`, `src/utils/normalizeLists.js` or the reducer, then restart the agents using it: a stale bundle saves with old code.
 3. `node mcp/dist/server.js login`: sends a sign-in code to your email (existing accounts only). The session is saved in `~/.config/listapp/agent-session.json` (owner-only); delete that file to sign the agent out.
 4. Register the server for every project: `claude mcp add --scope user listapp -- node /Users/peterwang/code/listapp/mcp/dist/server.js`
 

@@ -411,6 +411,33 @@ function Main() {
     });
   }, []);
 
+  // Brings a list into view in the grid: clears whatever hides it, then scrolls and flashes it.
+  const jumpToList = useCallback((list) => {
+    if (!matchingLists.some((l) => l.id === list.id)) {
+      setSearchQuery('');
+      setTagFilter('');
+      setItemFilter('all');
+    }
+    const expandedFolders = settings.expandedFolderIds || [];
+    updateSettings({
+      viewMode: 'grid',
+      focusListId: '',
+      ...(list.parentId && !expandedFolders.includes(list.parentId)
+        ? { expandedFolderIds: [...expandedFolders, list.parentId] }
+        : {}),
+    });
+    if (list.collapsed) setListMeta(list.id, { collapsed: false });
+    requestAnimationFrame(() => {
+      const card = document.querySelector(`.list-card[data-list-id="${list.id}"]`);
+      if (!card) return;
+      card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      card.classList.remove('is-jump-target');
+      void card.offsetWidth; // restart the flash if it is already running
+      card.classList.add('is-jump-target');
+      card.addEventListener('animationend', () => card.classList.remove('is-jump-target'), { once: true });
+    });
+  }, [matchingLists, settings.expandedFolderIds, updateSettings, setListMeta]);
+
   const navigateItems = useCallback((direction) => {
     if (!navigableItems.length) return;
     const currentIndex = navigableItems.findIndex((item) => item.key === focusedItemKey);
@@ -563,7 +590,13 @@ function Main() {
     { id: 'settings', label: 'Settings…', keywords: 'preferences theme colors appearance density streaks', action: () => setMenuTab('settings') },
     { id: 'focus-clear', label: 'Exit focus mode', action: () => updateSettings({ focusListId: '' }) },
     { id: 'help', label: 'Keyboard shortcuts', shortcut: '?', action: () => setHelpOpen(true) },
-  ], [exportBackup, updateSettings, settings.theme, settings.streaksEnabled, settings.density, viewMode, savedFilters, applySavedFilter, addFolder, setStreaksEnabled, selectAllVisible]);
+    ...lists.filter((l) => !l.isFolder).map((list) => ({
+      id: `goto-${list.id}`,
+      label: `Go to list: ${list.icon} ${list.name}`,
+      keywords: `jump open ${lists.find((f) => f.id === list.parentId)?.name || ''}`,
+      action: () => jumpToList(list),
+    })),
+  ], [lists, jumpToList, exportBackup, updateSettings, settings.theme, settings.streaksEnabled, settings.density, viewMode, savedFilters, applySavedFilter, addFolder, setStreaksEnabled, selectAllVisible]);
 
   const onGlobalKeyDown = useCallback(
     (event) => {

@@ -11,6 +11,17 @@ describe('normalizeLists', () => {
     expect(result.lists.map((l) => l.width)).toEqual(['wide', 'normal', 'normal']);
   });
 
+  test('keeps fields it does not know so newer data survives older code', () => {
+    const result = normalizeLists([
+      { name: 'A', futureField: 1, color: 'nope', items: [{ text: 'x', futureItemField: 'y', priority: 9 }] },
+    ]);
+    const list = result.lists[0];
+    expect(list.futureField).toBe(1);
+    expect(list.color).toBe('slate');
+    expect(list.items[0].futureItemField).toBe('y');
+    expect(list.items[0].priority).toBe(0);
+  });
+
   test('returns error for non-array', () => {
     const result = normalizeLists(null);
     expect(result.ok).toBe(false);

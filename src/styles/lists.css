@@ -1,5 +1,6 @@
 .folder-section {
   grid-column: 1 / -1;
+  align-self: start;
   margin-bottom: 0.5rem;
 }
 
@@ -267,7 +268,7 @@
   font-size: 1.35rem;
   line-height: 1.25;
   text-wrap: balance;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .list-card-delete {
@@ -407,6 +408,7 @@
 
 .list-card-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
@@ -776,5 +778,34 @@
 @media (hover: none) {
   .list-resize-handle {
     display: none;
+  }
+}
+
+/* Masonry packing (hooks/useMasonry.js sets each cell's row span; keep 8px in sync). */
+.lists-grid.is-masonry,
+.folder-children.is-masonry {
+  grid-auto-rows: 8px;
+  grid-auto-flow: row dense;
+  row-gap: 0;
+  align-items: start;
+}
+
+/* Brief highlight when jumping to a list from the command palette. */
+.list-card.is-jump-target {
+  animation: list-jump-flash 1.2s ease-out;
+}
+
+@keyframes list-jump-flash {
+  0%, 40% {
+    box-shadow: 0 0 0 4px var(--accent), var(--shadow);
+  }
+  100% {
+    box-shadow: var(--shadow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-card.is-jump-target {
+    animation-timing-function: steps(1, end);
   }
 }

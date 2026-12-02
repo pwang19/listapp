@@ -100,7 +100,10 @@ export function normalizeItem(item = {}, customTags = []) {
   const lastTouchedAt =
     typeof item.lastTouchedAt === 'string' ? item.lastTouchedAt : createdAt;
 
+  // Unknown fields pass through so data written by newer code survives older code
+  // (a stale MCP bundle or cached app) instead of being silently dropped.
   return {
+    ...item,
     id: item.id || createId(),
     text: typeof item.text === 'string' ? item.text : '',
     complete: Boolean(item.complete),
@@ -154,6 +157,7 @@ export function normalizeList(list = {}, customTags = []) {
     : [];
 
   return {
+    ...list,
     id: list.id || createId(),
     name: typeof list.name === 'string' ? list.name : '',
     color,

@@ -46,6 +46,12 @@ describe('agent list ops', () => {
     expect(result.added).toEqual([{ id: doc.lists[1].items[2].id, text: 'Bread', complete: false }]);
   });
 
+  test('an agent edit keeps the list layout (width) as saved', () => {
+    const wide = normalizeSyncDoc({ ...base(), lists: base().lists.map((l) => (l.id === 'L2' ? { ...l, width: 'wide' } : l)) });
+    const { doc } = ops.addItems(wide, { list: 'Errands', items: [{ text: 'Bank' }] });
+    expect(normalizeSyncDoc(doc).lists[2].width).toBe('wide');
+  });
+
   test('update_item edits fields and completes like the app', () => {
     const { doc, result } = ops.updateItem(base(), {
       list: 'L1', itemId: 'a', text: 'Free-range eggs', dueDate: '2026-11-30', complete: true,
