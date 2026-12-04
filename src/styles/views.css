@@ -411,7 +411,7 @@
 
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.35rem;
 }
 
@@ -419,11 +419,12 @@
   text-align: center;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgba(232, 238, 244, 0.75);
+  color: var(--text-muted);
   padding: 0.25rem;
 }
 
 .calendar-cell {
+  min-width: 0;
   min-height: 88px;
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -469,8 +470,13 @@
   overflow: hidden;
 }
 
+.calendar-items li {
+  min-width: 0;
+}
+
 .calendar-item-btn {
   width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -492,7 +498,13 @@
   outline: 2px solid var(--accent);
 }
 
+.calendar-item-icon {
+  flex-shrink: 0;
+}
+
 .calendar-item-text {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
